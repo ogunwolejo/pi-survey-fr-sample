@@ -1,0 +1,250 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Pi Surveying Portal — Brand tokens (constitution §IV) */
+:root {
+  /* Brand */
+  --color-primary: #FF8401;
+  --color-primary-hover: #E67601;
+  --color-primary-light: #FFF3E6;
+  --color-primary-foreground: #FFFFFF;
+
+  /* Secondary (Slate) */
+  --color-secondary: #F1F5F9;
+  --color-secondary-foreground: #334155;
+
+  /* Accent (Blue) */
+  --color-accent: #EFF6FF;
+  --color-accent-foreground: #1D4ED8;
+
+  /* Neutrals (Zinc) */
+  --color-background: #FFFFFF;
+  --color-foreground: #18181B;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #18181B;
+  --color-popover: #FFFFFF;
+  --color-popover-foreground: #18181B;
+  --color-muted: #F4F4F5;
+  --color-muted-foreground: #71717A;
+  --color-border: #E4E4E7;
+  --color-input: #E4E4E7;
+
+  /* Semantic */
+  --color-destructive: #DC2626;
+  --color-destructive-foreground: #FFFFFF;
+  --color-success: #16A34A;
+  --color-success-foreground: #FFFFFF;
+  --color-warning: #D97706;
+  --color-warning-foreground: #FFFFFF;
+  --color-info: #0D9488;
+  --color-info-foreground: #FFFFFF;
+
+  /* Focus */
+  --color-ring: #FF8401;
+
+  /* Charts */
+  --color-chart-1: #FF8401;
+  --color-chart-2: #2563EB;
+  --color-chart-3: #0D9488;
+  --color-chart-4: #7C3AED;
+  --color-chart-5: #DB2777;
+
+  /* Sidebar — brand orange in light mode (spec 005-responsive-sidebar) */
+  --color-sidebar: #FF8401;
+  --color-sidebar-foreground: #FFFFFF;
+  --color-sidebar-primary: #FF8401;
+  --color-sidebar-primary-foreground: #FFFFFF;
+  --color-sidebar-accent: #E67601;
+  --color-sidebar-accent-foreground: #FFFFFF;
+  --color-sidebar-border: oklch(0.92 0.004 286.32);
+  --color-sidebar-ring: oklch(0.705 0.015 286.067);
+
+  /* Radius */
+  --radius: 0.625rem;
+}
+
+@theme inline {
+  --color-background: var(--color-background);
+  --color-foreground: var(--color-foreground);
+  --color-primary: var(--color-primary);
+  --color-primary-foreground: var(--color-primary-foreground);
+  --color-secondary: var(--color-secondary);
+  --color-secondary-foreground: var(--color-secondary-foreground);
+  --color-accent: var(--color-accent);
+  --color-accent-foreground: var(--color-accent-foreground);
+  --color-muted: var(--color-muted);
+  --color-muted-foreground: var(--color-muted-foreground);
+  --color-destructive: var(--color-destructive);
+  --color-destructive-foreground: var(--color-destructive-foreground);
+  --color-success: var(--color-success);
+  --color-success-foreground: var(--color-success-foreground);
+  --color-warning: var(--color-warning);
+  --color-warning-foreground: var(--color-warning-foreground);
+  --color-info: var(--color-info);
+  --color-info-foreground: var(--color-info-foreground);
+  --color-border: var(--color-border);
+  --color-input: var(--color-input);
+  --color-ring: var(--color-ring);
+  --color-card: var(--color-card);
+  --color-card-foreground: var(--color-card-foreground);
+  --color-popover: var(--color-popover);
+  --color-popover-foreground: var(--color-popover-foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--color-sidebar-ring);
+  --color-sidebar-border: var(--color-sidebar-border);
+  --color-sidebar-accent-foreground: var(--color-sidebar-accent-foreground);
+  --color-sidebar-accent: var(--color-sidebar-accent);
+  --color-sidebar-primary-foreground: var(--color-sidebar-primary-foreground);
+  --color-sidebar-primary: var(--color-sidebar-primary);
+  --color-sidebar-foreground: var(--color-sidebar-foreground);
+  --color-sidebar: var(--color-sidebar);
+  --color-chart-5: var(--color-chart-5);
+  --color-chart-4: var(--color-chart-4);
+  --color-chart-3: var(--color-chart-3);
+  --color-chart-2: var(--color-chart-2);
+  --color-chart-1: var(--color-chart-1);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.dark {
+  --color-primary-light: #1A0F00;
+  --color-secondary: #1E293B;
+  --color-secondary-foreground: #CBD5E1;
+  --color-accent: #1E3A5F;
+  --color-accent-foreground: #93C5FD;
+  --color-background: #09090B;
+  --color-foreground: #FAFAFA;
+  --color-card: #111113;
+  --color-card-foreground: #FAFAFA;
+  --color-popover: #111113;
+  --color-popover-foreground: #FAFAFA;
+  --color-muted: #27272A;
+  --color-muted-foreground: #A1A1AA;
+  --color-border: #27272A;
+  --color-input: #27272A;
+  --color-destructive: #EF4444;
+  --color-success: #22C55E;
+  --color-warning: #F59E0B;
+  --color-info: #2DD4BF;
+  --color-sidebar: oklch(0.21 0.006 285.885);
+  --color-sidebar-foreground: oklch(0.985 0 0);
+  --color-sidebar-primary: oklch(0.488 0.243 264.376);
+  --color-sidebar-primary-foreground: oklch(0.985 0 0);
+  --color-sidebar-accent: oklch(0.274 0.006 286.033);
+  --color-sidebar-accent-foreground: oklch(0.985 0 0);
+  --color-sidebar-border: oklch(1 0 0 / 10%);
+  --color-sidebar-ring: oklch(0.552 0.016 285.938);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Google Places Autocomplete dropdown —
+   Radix Dialog sets pointer-events:none on <body> when open;
+   pac-container lives on <body> so it inherits that and becomes unclickable.
+   pointer-events:auto restores interactivity. */
+.pac-container {
+  z-index: 99999 !important;
+  pointer-events: auto !important;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-border);
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  margin-top: 4px;
+}
+
+.pac-item {
+  padding: 6px 12px;
+  font-size: 0.875rem;
+  color: var(--color-foreground);
+  border-top: 1px solid var(--color-border);
+  cursor: pointer;
+}
+
+.pac-item:first-child {
+  border-top: none;
+}
+
+.pac-item:hover,
+.pac-item-selected {
+  background-color: var(--color-muted);
+}
+
+.pac-item-query {
+  font-weight: 600;
+  color: var(--color-foreground);
+}
+
+.pac-icon {
+  display: none;
+}
+
+.pac-matched {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* Custom Toast Styles — white background with colored left border */
+[data-sonner-toast] {
+  background: white !important;
+  border: none !important;
+  border-left: 2px solid transparent !important;
+  border-radius: var(--radius) !important;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.15) !important;
+  color: var(--color-foreground) !important;
+}
+
+[data-sonner-toast][data-type="success"] {
+  border-left-color: #16a34a !important;
+}
+
+[data-sonner-toast][data-type="error"] {
+  border-left-color: #dc2626 !important;
+}
+
+[data-sonner-toast][data-type="info"] {
+  border-left-color: #f59e0b !important;
+}
+
+[data-sonner-toast][data-type="warning"] {
+  border-left-color: #f59e0b !important;
+}
+
+[data-sonner-toast][data-type="loading"] {
+  border-left-color: #71717a !important;
+}
+
+[data-sonner-toast] [data-title] {
+  color: var(--color-foreground) !important;
+  font-weight: 500 !important;
+}
+
+[data-sonner-toast] [data-description] {
+  color: var(--color-muted-foreground) !important;
+}
+
+.dark [data-sonner-toast] {
+  background: var(--color-card) !important;
+}
