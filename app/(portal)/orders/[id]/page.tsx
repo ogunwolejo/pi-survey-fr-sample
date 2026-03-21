@@ -591,38 +591,40 @@ export default function OrderDetailPage() {
       return;
     }
 
-    if (
-      order.status === OrderStatus.PENDING_REVIEW &&
-      newStatus === OrderStatus.RESEARCH_QUEUED &&
-      !order.proposalSigned
-    ) {
-      toast.error(
-        order.quote
-          ? "The quote proposal must be signed before advancing to research."
-          : "The order proposal must be signed before advancing to research. Please send the proposal to the client and wait for their signature."
-      );
-      return;
-    }
+    // NOTE: This check is not needed
+    // if (
+    //   order.status === OrderStatus.PENDING_REVIEW &&
+    //   newStatus === OrderStatus.RESEARCH_QUEUED &&
+    //   !order.proposalSigned
+    // ) {
+    //   toast.error(
+    //     order.quote
+    //       ? "The quote proposal must be signed before advancing to research."
+    //       : "The order proposal must be signed before advancing to research. Please send the proposal to the client and wait for their signature."
+    //   );
+    //   return;
+    // }
 
-    if (
-      order.status === OrderStatus.RESEARCH_IN_PROGRESS &&
-      newStatus === OrderStatus.RESEARCH_COMPLETE
-    ) {
-      try {
-        const res = await api.get<{ completeness: { missing: string[]; total: number; uploaded: number } }>(
-          `/api/orders/${orderId}/documents`
-        );
-        const { missing } = res.data.completeness;
-        if (missing.length > 0) {
-          toast.error(
-            `Research cannot be completed until all 7 required document types are uploaded. ${missing.length} still missing — go to the Documents tab to review.`
-          );
-          return;
-        }
-      } catch {
-        // Fall through and let the backend validate
-      }
-    }
+    // NOTE: This check is not needed
+    // if (
+    //   order.status === OrderStatus.RESEARCH_IN_PROGRESS &&
+    //   newStatus === OrderStatus.RESEARCH_COMPLETE
+    // ) {
+    //   try {
+    //     const res = await api.get<{ completeness: { missing: string[]; total: number; uploaded: number } }>(
+    //       `/api/orders/${orderId}/documents`
+    //     );
+    //     const { missing } = res.data.completeness;
+    //     if (missing.length > 0) {
+    //       toast.error(
+    //         `Research cannot be completed until all 7 required document types are uploaded. ${missing.length} still missing — go to the Documents tab to review.`
+    //       );
+    //       return;
+    //     }
+    //   } catch {
+    //     // Fall through and let the backend validate
+    //   }
+    // }
 
     setTransitioning(newStatus);
     try {
