@@ -20,6 +20,40 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Environment Variables
+
+This project requires the following environment variables to be set in a `.env.local` file:
+
+### `NEXT_PUBLIC_API_URL`
+**Purpose:** Base URL for the backend API server.  
+**Usage:** Used for making HTTP requests to the backend from both client and server components. All API calls use this URL as the base endpoint.  
+**Example:** `http://localhost:5000` or `https://api.example.com`
+
+### `NEXT_PUBLIC_SOCKET_URL`
+**Purpose:** WebSocket server URL for real-time communication.  
+**Usage:** Used for establishing WebSocket connections to receive real-time updates for payments, job tracking, order status, and live chat messaging. The `NEXT_PUBLIC_` prefix allows access from the browser.  
+**Example:** `http://localhost:5001` or `wss://socket.example.com`
+
+### `BETTER_AUTH_SECRET`
+**Purpose:** Secret key for authentication and session management.  
+**Usage:** Used by BetterAuth to securely sign and verify authentication tokens. This must be a strong, random string kept confidential and only set on the server.  
+**Security:** This should NOT be exposed to the client. Store in `.env.local` (not committed to git).  
+**Example:** Generate with `openssl rand -base64 32`
+
+### `NEXT_PUBLIC_GOOGLE_MAPS_KEY`
+**Purpose:** API key for Google Maps integration.  
+**Usage:** Used for location-based features including address autocomplete, map rendering, and geolocation functionality (e.g., route tracking, delivery planning, and site surveys).  
+**Example:** `AIzaSyD...` (from Google Cloud Console)
+
+**Setup:**
+Create a `.env.local` file in the root directory:
+```bash
+NEXT_PUBLIC_API_URL=http://localhost:5000
+NEXT_PUBLIC_SOCKET_URL=http://localhost:5000
+BETTER_AUTH_SECRET=your-secret-key-here
+NEXT_PUBLIC_GOOGLE_MAPS_KEY=your-google-maps-key-here
+```
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
