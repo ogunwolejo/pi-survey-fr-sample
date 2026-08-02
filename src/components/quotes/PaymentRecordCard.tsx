@@ -171,7 +171,7 @@ export function PaymentRecordCard({ payment }: PaymentRecordCardProps) {
             <CardTitle className="text-sm">Payment Record</CardTitle>
           </div>
           <div className="flex items-center gap-2">
-            {payment.paymentSource === "quickbooks_payments" && (
+            {payment.paymentSource === "stripe" && (
               <Badge variant="outline" className="text-[10px] px-1.5 py-0 font-normal text-muted-foreground">
                 QB
               </Badge>

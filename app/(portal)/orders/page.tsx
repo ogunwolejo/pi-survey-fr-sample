@@ -42,7 +42,7 @@ interface Order {
   propertyCity: string;
   propertyState: string;
   propertyZip: string;
-  propertyCounty: string;
+  propertyCountry: string;
   surveyType: string;
   dueDate?: string | null;
   isRush: boolean;
@@ -113,11 +113,11 @@ const COLUMNS: ColumnDef<Order>[] = [
     },
   },
   {
-    accessorKey: "propertyCounty",
-    header: "County",
+    accessorKey: "propertyCountry",
+    header: "Country",
     cell: ({ row }) => (
       <span className="text-muted-foreground text-sm">
-        {row.original.propertyCounty || "—"}
+        {row.original.propertyCountry || "—"}
       </span>
     ),
   },

@@ -53,7 +53,7 @@ interface PaymentInfo {
 }
 
 interface InvoiceResponse {
-  quickbooksInvoiceId: string;
+  stripeCheckoutSessionId: string;
   payNowUrl: string;
   invoice: {
     id: string;
@@ -186,9 +186,20 @@ export default function OrderPaymentPage() {
   useEffect(() => {
     if (state.kind !== "awaiting_payment") return;
     stopPolling();
-    const POLL_INTERVAL_MS = 30_000;
+    // Checkout opens in a separate tab. Refresh immediately when the client
+    // returns, with a short fallback poll in case the webhook is delayed.
+    const refreshOnReturn = () => {
+      if (document.visibilityState === "visible") void fetchStatus();
+    };
+    window.addEventListener("focus", refreshOnReturn);
+    document.addEventListener("visibilitychange", refreshOnReturn);
+    const POLL_INTERVAL_MS = 5_000;
     pollRef.current = setInterval(() => void fetchStatus(), POLL_INTERVAL_MS);
-    return () => stopPolling();
+    return () => {
+      window.removeEventListener("focus", refreshOnReturn);
+      document.removeEventListener("visibilitychange", refreshOnReturn);
+      stopPolling();
+    };
   }, [state.kind, stopPolling, fetchStatus]);
 
   async function handleCreateInvoice(
@@ -276,7 +287,7 @@ export default function OrderPaymentPage() {
             </h1>
             <p className="text-zinc-500 leading-relaxed">
               Click the button below to complete your payment securely through
-              QuickBooks.
+              Stripe.
             </p>
           </div>
           <Button
@@ -284,7 +295,7 @@ export default function OrderPaymentPage() {
             className="bg-[#FF8401] hover:bg-[#E67601] text-white h-12 px-8 text-base"
           >
             <a href={state.payNowUrl} target="_blank" rel="noopener noreferrer">
-              Pay Now on QuickBooks
+              Pay securely with Stripe
               <ExternalLink className="size-4 ml-2" />
             </a>
           </Button>

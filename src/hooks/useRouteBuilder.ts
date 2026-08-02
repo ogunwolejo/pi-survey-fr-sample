@@ -10,6 +10,7 @@ export interface AvailableJob {
   propertyLat: number | null;
   propertyLng: number | null;
   fieldDate: string | null;
+  internalDueDate: string | null;
   stakingRequired: boolean;
   isAlta: boolean;
   specialNotes: string | null;

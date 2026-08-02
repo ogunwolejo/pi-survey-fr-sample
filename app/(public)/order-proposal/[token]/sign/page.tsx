@@ -39,7 +39,7 @@ interface OrderProposalData {
     price: number;
     priceBreakdown: unknown;
     estimatedTimeframe: string | null;
-    county: string | null;
+    country: string | null;
   };
   client: { name: string; email: string };
   payment: {
@@ -67,7 +67,7 @@ type PostSignState =
   | { kind: "payment_confirmed"; orderNumber?: string };
 
 interface InvoiceResponse {
-  quickbooksInvoiceId: string;
+  stripeCheckoutSessionId: string;
   payNowUrl: string;
   invoice: {
     id: string;
@@ -228,7 +228,7 @@ export default function OrderProposalSignPage() {
         invoiceId: res.data.invoice.id,
       });
       stopPolling();
-      const POLL_INTERVAL_MS = 30_000;
+      const POLL_INTERVAL_MS = 5_000;
       pollRef.current = setInterval(
         () => void checkPaymentStatus(),
         POLL_INTERVAL_MS,
@@ -318,7 +318,7 @@ export default function OrderProposalSignPage() {
           </h1>
           <p className="text-zinc-500 leading-relaxed">
             Click the button below to complete your payment securely through
-            QuickBooks.
+            Stripe.
           </p>
         </div>
         <Button
@@ -326,7 +326,7 @@ export default function OrderProposalSignPage() {
           className="bg-[#FF8401] hover:bg-[#E67601] text-white h-12 px-8 text-base"
         >
           <a href={postSign.payNowUrl} target="_blank" rel="noopener noreferrer">
-            Pay Now on QuickBooks
+            Pay securely with Stripe
             <ExternalLink className="size-4 ml-2" />
           </a>
         </Button>

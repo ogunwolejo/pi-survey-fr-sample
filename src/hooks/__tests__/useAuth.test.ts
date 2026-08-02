@@ -13,6 +13,15 @@ vi.mock("@/src/lib/api-client", () => ({
   },
   setAuthToken: (...args: unknown[]) => mockSetAuthToken(...args),
   clearSession: (...args: unknown[]) => mockClearSession(...args),
+  ApiClientError: class ApiClientError extends Error {
+    constructor(
+      public readonly code: string,
+      message: string,
+      public readonly status: number,
+    ) {
+      super(message);
+    }
+  },
 }));
 
 import { useAuth } from "../useAuth";
@@ -34,6 +43,37 @@ describe("useAuth", () => {
       expect(result.current.error).toBeNull();
       expect(result.current.email).toBe("");
       expect(result.current.method).toBeNull();
+    });
+  });
+
+  describe("checkEmail", () => {
+    it("confirms the account before showing sign-in methods", async () => {
+      mockPost.mockResolvedValue({ data: { email: "test@example.com", exists: true } });
+      const { result } = renderHook(() => useAuth());
+
+      await act(async () => {
+        await result.current.checkEmail("test@example.com");
+      });
+
+      expect(result.current.step).toBe("method");
+      expect(result.current.email).toBe("test@example.com");
+      expect(mockPost).toHaveBeenCalledWith(
+        "/api/auth/check-email",
+        { email: "test@example.com", platform: "web" },
+        { authRequired: false },
+      );
+    });
+
+    it("keeps the user on email entry when the account does not exist", async () => {
+      mockPost.mockRejectedValue(new Error("No account exists for this email address."));
+      const { result } = renderHook(() => useAuth());
+
+      await act(async () => {
+        await result.current.checkEmail("unknown@example.com");
+      });
+
+      expect(result.current.step).toBe("email");
+      expect(result.current.error).toBe("No account exists for this email address.");
     });
   });
 

@@ -12,13 +12,13 @@ import { Button } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
 import { Label } from "@/src/components/ui/label";
 import {
-  collectQuickbooksPayment,
+  collectStripePayment,
   collectCheckPayment,
 } from "@/src/hooks/usePayments";
 import type { CollectQBResponse, CollectCheckResponse } from "@/src/types/payment";
 import { RecordCheckForm } from "./RecordCheckForm";
 
-type Mode = "select" | "quickbooks" | "check";
+type Mode = "select" | "stripe" | "check";
 
 interface CollectPaymentModalProps {
   open: boolean;
@@ -59,7 +59,7 @@ export function CollectPaymentModal({
     setLoading(true);
     setError(null);
     try {
-      const result = await collectQuickbooksPayment(orderId, balanceRemaining, jobId);
+      const result = await collectStripePayment(orderId, balanceRemaining, jobId);
       setQbResult(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create invoice");
@@ -100,12 +100,12 @@ export function CollectPaymentModal({
             </p>
             <div className="grid grid-cols-1 gap-3">
               <button
-                onClick={() => setMode("quickbooks")}
+                onClick={() => setMode("stripe")}
                 className="flex items-center gap-3 p-4 border border-border rounded-lg hover:bg-muted/50 transition-colors text-left"
               >
                 <CreditCard className="h-5 w-5 text-blue-600" />
                 <div>
-                  <p className="font-medium">Send QuickBooks Invoice</p>
+                  <p className="font-medium">Send Stripe payment link</p>
                   <p className="text-xs text-muted-foreground">
                     Create or reuse a QB invoice and generate a payment link
                   </p>
@@ -127,10 +127,10 @@ export function CollectPaymentModal({
           </div>
         )}
 
-        {mode === "quickbooks" && !qbResult && (
+        {mode === "stripe" && !qbResult && (
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              This will create a QuickBooks invoice for{" "}
+              This will create a Stripe payment link for{" "}
               <span className="font-semibold">{formatCurrency(balanceRemaining)}</span>{" "}
               and generate a payment link.
             </p>
@@ -146,7 +146,7 @@ export function CollectPaymentModal({
           </div>
         )}
 
-        {mode === "quickbooks" && qbResult && (
+        {mode === "stripe" && qbResult && (
           <div className="space-y-4">
             <div className="bg-green-50 dark:bg-green-950/50 border border-green-200 dark:border-green-800 rounded-lg p-4">
               <p className="text-sm font-medium text-green-800 dark:text-green-200">

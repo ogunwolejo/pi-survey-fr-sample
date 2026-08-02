@@ -19,6 +19,7 @@ const PORTAL_PREFIXES = [
 
 const PUBLIC_PREFIXES = [
   "/signin",
+  "/create-account",
   "/setup",
   "/magic-link",
   "/request-quote",

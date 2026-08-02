@@ -7,7 +7,7 @@ export interface ProposalData {
     price: number;
     priceBreakdown: { description: string; amount: number }[] | null;
     estimatedTimeframe: string | null;
-    county: string;
+    country: string;
   };
   client: { name: string; email: string };
   payment: {

@@ -14,6 +14,7 @@ const PIPELINE_STATUSES = [
   "pls_review",
   "awaiting_corrections",
   "ready_for_delivery",
+  "complete",
 ] as const;
 
 interface PipelineBoardProps {

@@ -88,7 +88,7 @@ interface QuoteDetail {
   propertyCity: string;
   propertyState: string;
   propertyZip: string;
-  propertyCounty?: string | null;
+  propertyCountry?: string | null;
   pin: string;
   additionalPins?: string[];
   // Survey details
@@ -599,7 +599,7 @@ export default function QuoteDetailPage() {
               <InfoRow label="City" value={quote.propertyCity ?? "—"} />
               <InfoRow label="State" value={quote.propertyState ?? "—"} />
               <InfoRow label="ZIP" value={quote.propertyZip ?? "—"} />
-              <InfoRow label="County" value={getLabelByValue(COUNTY_OPTIONS, quote.propertyCounty)} />
+              <InfoRow label="Country" value={quote.propertyCountry || "—"} />
               <InfoRow label="PIN" value={quote.pin ?? "—"} />
               {quote.additionalPins && quote.additionalPins.length > 0 && (
                 <InfoRow label="Add'l PINs" value={quote.additionalPins.join(", ")} />
@@ -777,7 +777,7 @@ export default function QuoteDetailPage() {
             structuresOther: quote.structuresOther,
             accessIssues: quote.accessIssues,
           }}
-          county={quote.propertyCounty ?? undefined}
+          county={quote.propertyCountry ?? undefined}
           savedBreakdown={quote.priceBreakdown ?? undefined}
           onSaved={refreshQuote}
           locked={!!quote.order}

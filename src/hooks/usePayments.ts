@@ -192,13 +192,13 @@ export function useJobPayments(jobId: string | null) {
 
 // ─── Collect Payment API calls ───────────────────────────────────────────────
 
-export async function collectQuickbooksPayment(
+export async function collectStripePayment(
   orderId: string,
   amount: number,
   jobId?: string | null,
   breakdown?: Record<string, unknown>,
 ): Promise<CollectQBResponse> {
-  const res = await api.post<CollectQBResponse>("/api/payments/collect/quickbooks", {
+  const res = await api.post<CollectQBResponse>("/api/payments/collect/stripe", {
     orderId,
     jobId: jobId ?? null,
     amount,
@@ -207,11 +207,11 @@ export async function collectQuickbooksPayment(
   return res.data;
 }
 
-export async function sendQuickbooksInvoiceEmail(
+export async function sendStripePaymentEmail(
   invoiceId: string,
   email: string,
 ): Promise<void> {
-  await api.post("/api/payments/collect/quickbooks/email", { invoiceId, email });
+  await api.post("/api/payments/collect/stripe/email", { invoiceId, email });
 }
 
 export async function collectCheckPayment(

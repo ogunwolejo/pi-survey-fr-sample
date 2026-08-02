@@ -98,7 +98,7 @@ export function InvoicePreviewModal({
           <div className="space-y-4">
             {quickbooksInvoiceId && (
               <div className="text-sm text-muted-foreground">
-                QuickBooks ID:{" "}
+                Stripe Checkout ID:{" "}
                 <span className="font-mono text-xs">{quickbooksInvoiceId}</span>
               </div>
             )}
@@ -108,7 +108,7 @@ export function InvoicePreviewModal({
                 <Button variant="outline" asChild className="flex-1">
                   <a href={previewUrl} target="_blank" rel="noopener noreferrer">
                     <ExternalLink className="h-4 w-4 mr-2" />
-                    View in QuickBooks
+                    View secure payment page
                   </a>
                 </Button>
               )}

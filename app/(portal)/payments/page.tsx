@@ -147,7 +147,7 @@ export default function PaymentsPage() {
               <SelectValue placeholder="Source" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="quickbooks_payments">QuickBooks</SelectItem>
+              <SelectItem value="stripe">Stripe</SelectItem>
               <SelectItem value="manual">Manual</SelectItem>
             </SelectContent>
           </Select>

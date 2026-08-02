@@ -12,7 +12,6 @@ import { Input } from "@/src/components/ui/input";
 import { Label } from "@/src/components/ui/label";
 import { Switch } from "@/src/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/src/components/ui/select";
-import { AddressAutocomplete, type ParsedAddress } from "@/src/components/shared/AddressAutocomplete";
 import type { ColumnDef } from "@tanstack/react-table";
 
 interface ContactDetail {
@@ -314,23 +313,10 @@ export default function ContactDetailPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2 space-y-1.5">
                 <Label>Street Address</Label>
-                <AddressAutocomplete
+                <Input
                   value={contact.mailingAddress ?? ""}
                   onChange={(e) => setContact((c) => c ? { ...c, mailingAddress: e.target.value } : c)}
-                  onPlaceSelect={(address: ParsedAddress) => {
-                    setContact((c) =>
-                      c
-                        ? {
-                            ...c,
-                            mailingAddress: address.street,
-                            mailingCity: address.city,
-                            mailingState: address.state,
-                            mailingZip: address.zip,
-                          }
-                        : c
-                    );
-                  }}
-                  placeholder="Start typing an address…"
+                  placeholder="Street address"
                 />
               </div>
               <div className="space-y-1.5">

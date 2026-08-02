@@ -112,8 +112,7 @@ const JOB_STATUS_TRANSITIONS: Record<string, { label: string; next: string; vari
     { label: "Request Corrections", next: JobStatus.AWAITING_CORRECTIONS, variant: "outline" },
   ],
   [JobStatus.AWAITING_CORRECTIONS]: [{ label: "Back to Drafting", next: JobStatus.DRAFTING, variant: "default" }],
-  [JobStatus.READY_FOR_DELIVERY]: [{ label: "Mark Complete", next: JobStatus.COMPLETE, variant: "default" }],
-  [JobStatus.COMPLETE]: [],
+  [JobStatus.COMPLETE]: [{ label: "Return to Ready for Delivery", next: JobStatus.READY_FOR_DELIVERY, variant: "outline" }],
 };
 
 function formatDate(dateStr: string | null | undefined): string {

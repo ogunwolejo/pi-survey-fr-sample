@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { useAuth, type VerificationMethod } from "@/src/hooks/useAuth";
 import { Button } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
@@ -37,6 +38,7 @@ function SignInContent() {
     setEmail,
     method,
     cooldownSeconds,
+    checkEmail,
     requestMagicLink,
     requestOtp,
     verifyOtp,
@@ -56,11 +58,10 @@ function SignInContent() {
     }
   }, [step]);
 
-  function handleEmailSubmit(e: React.FormEvent) {
+  async function handleEmailSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!emailInput.trim()) return;
-    setEmail(emailInput.trim());
-    setStep("method");
+    await checkEmail(emailInput.trim());
   }
 
   async function handleMethodSelect(selectedMethod: VerificationMethod) {
@@ -143,14 +144,20 @@ function SignInContent() {
                     type="email"
                     placeholder="you@example.com"
                     value={emailInput}
-                    onChange={(e) => setEmailInput(e.target.value)}
+                    onChange={(e) => {
+                      setEmailInput(e.target.value);
+                      setEmail("");
+                    }}
                     required
                     autoFocus
                     autoComplete="email"
                   />
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
-                  Continue
+                  {loading ? "Checking account…" : "Continue"}
+                </Button>
+                <Button type="button" variant="ghost" className="w-full" asChild>
+                  <Link href="/create-account">Create the first company account</Link>
                 </Button>
               </CardContent>
             </form>

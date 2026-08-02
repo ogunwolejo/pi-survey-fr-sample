@@ -24,9 +24,9 @@ function formatTimestamp(iso: string): string {
 }
 
 export function PaymentTimeline({ payment }: PaymentTimelineProps) {
-  const isQB = payment.paymentSource === "quickbooks_payments";
+  const isStripe = payment.paymentSource === "stripe";
 
-  if (!isQB && !payment.completedAt && !payment.failedAt) {
+  if (!isStripe && !payment.completedAt && !payment.failedAt) {
     return null;
   }
 
@@ -34,7 +34,7 @@ export function PaymentTimeline({ payment }: PaymentTimelineProps) {
 
   entries.push({
     icon: <Clock className="h-4 w-4" />,
-    label: isQB ? "Payment Initiated" : "Payment Created",
+    label: isStripe ? "Payment Initiated" : "Payment Created",
     timestamp: formatTimestamp(payment.createdAt),
     color: "text-blue-600",
   });
@@ -63,7 +63,7 @@ export function PaymentTimeline({ payment }: PaymentTimelineProps) {
       icon: <AlertTriangle className="h-4 w-4" />,
       label: "Awaiting Payment",
       timestamp: "Pending",
-      detail: "Waiting for QuickBooks payment confirmation",
+      detail: "Waiting for Stripe payment confirmation",
       color: "text-amber-600",
     });
   }

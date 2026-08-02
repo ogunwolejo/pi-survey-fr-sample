@@ -17,7 +17,6 @@ import { api } from "@/src/lib/api-client";
 import {
   getLabelByValue,
   SURVEY_TYPE_OPTIONS,
-  COUNTY_OPTIONS,
   QUOTE_CUSTOMER_TYPE_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
 } from "@/src/components/shared/form-constants";
@@ -28,6 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/src/components/ui/select";
+import { Input } from "@/src/components/ui/input";
 
 interface Quote {
   id: string;
@@ -40,7 +40,7 @@ interface Quote {
   propertyState: string | null;
   propertyZip: string | null;
   surveyType: string | null;
-  propertyCounty: string | null;
+  propertyCountry: string | null;
   customerType: string | null;
   propertyType: string | null;
   price?: number | null;
@@ -114,10 +114,10 @@ const COLUMNS: ColumnDef<Quote>[] = [
     ),
   },
   {
-    accessorKey: "propertyCounty",
-    header: "County",
+    accessorKey: "propertyCountry",
+    header: "Country",
     cell: ({ row }) => (
-      <span className="text-sm">{getLabelByValue(COUNTY_OPTIONS, row.original.propertyCounty)}</span>
+      <span className="text-sm">{row.original.propertyCountry || "—"}</span>
     ),
   },
   {
@@ -305,19 +305,14 @@ function QuoteFiltersButton({
 
             <div className="space-y-1.5">
               <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                County
+                Country
               </p>
-              <Select value={pendingCounty} onValueChange={setPendingCounty}>
-                <SelectTrigger className="h-8 text-sm w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Counties</SelectItem>
-                  {COUNTY_OPTIONS.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Input
+                className="h-8 text-sm"
+                value={pendingCounty === "all" ? "" : pendingCounty}
+                onChange={(event) => setPendingCounty(event.target.value || "all")}
+                placeholder="All countries"
+              />
             </div>
 
             <div className="space-y-1.5">
@@ -394,7 +389,7 @@ export default function QuotesPage() {
   const filters = useMemo(() => {
     const f: Record<string, string> = {};
     if (statusFilter !== "all") f.status = statusFilter;
-    if (countyFilter !== "all") f.county = countyFilter;
+    if (countyFilter !== "all") f.country = countyFilter;
     if (customerTypeFilter !== "all") f.customer_type = customerTypeFilter;
     if (propertyTypeFilter !== "all") f.property_type = propertyTypeFilter;
     return Object.keys(f).length > 0 ? f : undefined;

@@ -31,11 +31,6 @@ import {
   SelectValue,
 } from "@/src/components/ui/select";
 import {
-  AddressAutocomplete,
-  type ParsedAddress,
-} from "@/src/components/shared/AddressAutocomplete";
-import {
-  US_STATES,
   SURVEY_TYPE_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
   PRIORITY_RADIO_OPTIONS,
@@ -43,7 +38,6 @@ import {
   LOCKED_GATES_OPTIONS,
   REFERRAL_SOURCE_OPTIONS,
   QUOTE_CUSTOMER_TYPE_OPTIONS,
-  COUNTY_OPTIONS,
 } from "@/src/components/shared/form-constants";
 import { PriorityRadioGroup } from "@/src/components/shared/PriorityRadioGroup";
 
@@ -63,9 +57,9 @@ const propertySchema = z
     propertyAddressLine1: z.string().min(5, "Street address is required"),
     propertyAddressLine2: z.string().optional(),
     propertyCity: z.string().min(2, "City is required"),
-    propertyState: z.string().length(2, "Select a state"),
+    propertyState: z.string().trim().min(1, "State is required"),
     propertyZip: z.string().min(5, "Enter a valid ZIP code"),
-    propertyCounty: z.string().min(1, "County is required"),
+    propertyCountry: z.string().optional(),
     pin: z.string().min(1, "Parcel ID / PIN is required"),
     additionalPins: z.array(z.string()).optional(),
     propertyType: z.enum(
@@ -89,8 +83,8 @@ const propertySchema = z
     if (!data.billingCity || data.billingCity.length < 1) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Billing city is required", path: ["billingCity"] });
     }
-    if (!data.billingState || data.billingState.length !== 2) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Select a billing state", path: ["billingState"] });
+    if (!data.billingState || data.billingState.trim().length < 1) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Billing state is required", path: ["billingState"] });
     }
     if (!data.billingZip || data.billingZip.length < 5) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Enter a valid billing ZIP code", path: ["billingZip"] });
@@ -239,16 +233,6 @@ function PropertyStep({
   errors: Record<string, string>;
   onChange: (d: Partial<PropertyData>) => void;
 }) {
-  function handlePlaceSelect(address: ParsedAddress) {
-    onChange({
-      propertyAddressLine1: address.street,
-      propertyCity: address.city,
-      propertyState: address.state,
-      propertyZip: address.zip,
-      propertyCounty: address.county,
-    });
-  }
-
   function addPin() {
     onChange({ additionalPins: [...(data.additionalPins ?? []), ""] });
   }
@@ -286,11 +270,10 @@ function PropertyStep({
       </div>
 
       <FormField label="Street Address *" error={errors["propertyAddressLine1"]}>
-        <AddressAutocomplete
+        <Input
           value={data.propertyAddressLine1 ?? ""}
           onChange={(e) => onChange({ propertyAddressLine1: e.target.value })}
-          onPlaceSelect={handlePlaceSelect}
-          placeholder="Start typing an address…"
+          placeholder="Street address"
         />
       </FormField>
       <FormField label="Address Line 2" error={errors["propertyAddressLine2"]}>
@@ -310,19 +293,11 @@ function PropertyStep({
           />
         </FormField>
         <FormField label="State *" error={errors["propertyState"]}>
-          <Select
+          <Input
             value={data.propertyState ?? ""}
-            onValueChange={(v) => onChange({ propertyState: v })}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Select state" />
-            </SelectTrigger>
-            <SelectContent>
-              {US_STATES.map((s) => (
-                <SelectItem key={s} value={s}>{s}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            onChange={(e) => onChange({ propertyState: e.target.value })}
+            placeholder="State"
+          />
         </FormField>
         <FormField label="ZIP Code *" error={errors["propertyZip"]}>
           <Input
@@ -334,20 +309,12 @@ function PropertyStep({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <FormField label="County *" error={errors["propertyCounty"]}>
-          <Select
-            value={data.propertyCounty ?? ""}
-            onValueChange={(v) => onChange({ propertyCounty: v })}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Select county" />
-            </SelectTrigger>
-            <SelectContent>
-              {COUNTY_OPTIONS.map((o) => (
-                <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <FormField label="Country" error={errors["propertyCountry"]}>
+          <Input
+            value={data.propertyCountry ?? ""}
+            onChange={(e) => onChange({ propertyCountry: e.target.value })}
+            placeholder="Country"
+          />
         </FormField>
         <FormField label="Property Type *" error={errors["propertyType"]}>
           <Select
@@ -439,18 +406,10 @@ function PropertyStep({
         >
           <div className="space-y-4 pt-2">
             <FormField label="Billing Address Line 1 *" error={errors["billingAddressLine1"]}>
-              <AddressAutocomplete
+              <Input
                 value={data.billingAddressLine1 ?? ""}
                 onChange={(e) => onChange({ billingAddressLine1: e.target.value })}
-                onPlaceSelect={(addr: ParsedAddress) => {
-                  onChange({
-                    billingAddressLine1: addr.street,
-                    billingCity: addr.city,
-                    billingState: addr.state,
-                    billingZip: addr.zip,
-                  });
-                }}
-                placeholder="Start typing an address…"
+                placeholder="Billing street address"
               />
             </FormField>
             <FormField label="Billing Address Line 2" error={errors["billingAddressLine2"]}>
@@ -469,19 +428,11 @@ function PropertyStep({
                 />
               </FormField>
               <FormField label="Billing State *" error={errors["billingState"]}>
-                <Select
+                <Input
                   value={data.billingState ?? ""}
-                  onValueChange={(v) => onChange({ billingState: v })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select state" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {US_STATES.map((s) => (
-                      <SelectItem key={s} value={s}>{s}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  onChange={(e) => onChange({ billingState: e.target.value })}
+                  placeholder="State"
+                />
               </FormField>
               <FormField label="Billing ZIP *" error={errors["billingZip"]}>
                 <Input
@@ -722,7 +673,7 @@ function ReviewStep({
           <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Property</h3>
           <Row label="Address" value={[property.propertyAddressLine1, property.propertyAddressLine2].filter(Boolean).join(", ")} />
           <Row label="City / State / ZIP" value={`${property.propertyCity ?? ""}, ${property.propertyState ?? ""} ${property.propertyZip ?? ""}`.trim()} />
-          <Row label="County" value={property.propertyCounty} />
+          <Row label="Country" value={property.propertyCountry} />
           <Row label="Property Type" value={propertyTypeLabel !== "—" ? propertyTypeLabel : undefined} />
           <Row label="Primary PIN" value={property.pin} />
           {(property.additionalPins ?? []).length > 0 && (
@@ -781,7 +732,7 @@ interface ResumeData {
   propertyCity?: string;
   propertyState?: string;
   propertyZip?: string;
-  propertyCounty?: string;
+  propertyCountry?: string;
   pin?: string;
   email?: string;
   firstName?: string;
@@ -840,7 +791,7 @@ function RequestQuoteContent() {
             propertyCity: d.propertyCity ?? "",
             propertyState: d.propertyState ?? "",
             propertyZip: d.propertyZip ?? "",
-            propertyCounty: d.propertyCounty ?? "",
+            propertyCountry: d.propertyCountry ?? "",
             pin: d.pin ?? "",
           },
           survey: {
@@ -961,7 +912,7 @@ function RequestQuoteContent() {
           propertyCity: property.propertyCity,
           propertyState: property.propertyState,
           propertyZip: property.propertyZip,
-          propertyCounty: property.propertyCounty,
+          propertyCountry: property.propertyCountry,
           pin: property.pin,
           additionalPins: (property.additionalPins ?? []).filter(Boolean),
           propertyType: property.propertyType,

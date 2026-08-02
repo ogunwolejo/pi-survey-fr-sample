@@ -7,7 +7,6 @@ import { Loader2, ClipboardList, CheckCircle2 } from "lucide-react";
 import { api, ApiClientError } from "@/src/lib/api-client";
 import {
   SURVEY_TYPE_OPTIONS,
-  COUNTY_OPTIONS,
   CUSTOMER_TYPE_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
   DELIVERY_PREFERENCE_OPTIONS,
@@ -15,7 +14,6 @@ import {
   PAYMENT_TERMS_OPTIONS,
   TEAM_OPTIONS,
   REFERRAL_SOURCE_OPTIONS,
-  US_STATES,
 } from "@/src/components/shared/form-constants";
 import { PriorityRadioGroup } from "@/src/components/shared/PriorityRadioGroup";
 import {
@@ -35,10 +33,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/src/components/ui/select";
-import {
-  AddressAutocomplete,
-  type ParsedAddress,
-} from "@/src/components/shared/AddressAutocomplete";
 
 const orderSchema = z.object({
   clientFirstName: z.string().min(1, "First name is required"),
@@ -50,9 +44,9 @@ const orderSchema = z.object({
   propertyAddressLine1: z.string().min(5, "Street address is required"),
   propertyAddressLine2: z.string().optional(),
   propertyCity: z.string().min(2, "City is required"),
-  propertyState: z.string().length(2, "Select a state"),
+  propertyState: z.string().trim().min(1, "State is required"),
   propertyZip: z.string().regex(/^\d{5}(-\d{4})?$/, "Enter a valid ZIP code"),
-  propertyCounty: z.string().min(1, "County is required"),
+  propertyCountry: z.string().min(1, "Country is required"),
   pin: z.string().min(1, "PIN is required"),
   additionalPins: z.string().optional(),
   propertyType: z.string().optional(),
@@ -172,7 +166,7 @@ export function NewOrderModal({ open, onOpenChange, onSuccess }: NewOrderModalPr
           propertyCity: d.propertyCity,
           propertyState: d.propertyState,
           propertyZip: d.propertyZip,
-          propertyCounty: d.propertyCounty,
+          propertyCountry: d.propertyCountry,
           pin: d.pin,
           additionalPins: d.additionalPins
             ? d.additionalPins.split(",").map((s) => s.trim()).filter(Boolean)
@@ -302,19 +296,10 @@ export function NewOrderModal({ open, onOpenChange, onSuccess }: NewOrderModalPr
               <div className="space-y-4">
                 <SectionHeading>Property Location</SectionHeading>
                 <FormField label="Street Address *" error={errors["propertyAddressLine1"]}>
-                  <AddressAutocomplete
+                  <Input
                     value={form.propertyAddressLine1 ?? ""}
                     onChange={(e) => patch({ propertyAddressLine1: e.target.value })}
-                    onPlaceSelect={(addr: ParsedAddress) => {
-                      patch({
-                        propertyAddressLine1: addr.street,
-                        propertyCity: addr.city,
-                        propertyState: addr.state,
-                        propertyZip: addr.zip,
-                        propertyCounty: addr.county ?? form.propertyCounty,
-                      });
-                    }}
-                    placeholder="Start typing an address…"
+                    placeholder="Street address"
                     data-error={errors["propertyAddressLine1"] ? "true" : undefined}
                   />
                 </FormField>
@@ -333,19 +318,11 @@ export function NewOrderModal({ open, onOpenChange, onSuccess }: NewOrderModalPr
                     />
                   </FormField>
                   <FormField label="State *" error={errors["propertyState"]}>
-                    <Select
+                    <Input
                       value={form.propertyState ?? ""}
-                      onValueChange={(v) => patch({ propertyState: v })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="State" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {US_STATES.map((s) => (
-                          <SelectItem key={s} value={s}>{s}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      onChange={(e) => patch({ propertyState: e.target.value })}
+                      placeholder="State"
+                    />
                   </FormField>
                   <FormField label="ZIP *" error={errors["propertyZip"]}>
                     <Input
@@ -356,20 +333,12 @@ export function NewOrderModal({ open, onOpenChange, onSuccess }: NewOrderModalPr
                   </FormField>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <FormField label="County *" error={errors["propertyCounty"]}>
-                    <Select
-                      value={form.propertyCounty ?? ""}
-                      onValueChange={(v) => patch({ propertyCounty: v })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select county" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {COUNTY_OPTIONS.map((o) => (
-                          <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                  <FormField label="Country *" error={errors["propertyCountry"]}>
+                    <Input
+                      value={form.propertyCountry ?? ""}
+                      onChange={(e) => patch({ propertyCountry: e.target.value })}
+                      placeholder="Country"
+                    />
                   </FormField>
                   <FormField label="PIN (Parcel ID) *" error={errors["pin"]}>
                     <Input
@@ -576,18 +545,10 @@ export function NewOrderModal({ open, onOpenChange, onSuccess }: NewOrderModalPr
                 {!form.billingAddressSameAsService && (
                   <>
                     <FormField label="Billing Street" error={errors["billingAddressLine1"]}>
-                      <AddressAutocomplete
+                      <Input
                         value={form.billingAddressLine1 ?? ""}
                         onChange={(e) => patch({ billingAddressLine1: e.target.value })}
-                        onPlaceSelect={(addr: ParsedAddress) => {
-                          patch({
-                            billingAddressLine1: addr.street,
-                            billingCity: addr.city,
-                            billingState: addr.state,
-                            billingZip: addr.zip,
-                          });
-                        }}
-                        placeholder="Start typing an address…"
+                        placeholder="Billing street address"
                       />
                     </FormField>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -598,19 +559,11 @@ export function NewOrderModal({ open, onOpenChange, onSuccess }: NewOrderModalPr
                         />
                       </FormField>
                       <FormField label="State" error={errors["billingState"]}>
-                        <Select
+                        <Input
                           value={form.billingState ?? ""}
-                          onValueChange={(v) => patch({ billingState: v })}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="State" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {US_STATES.map((s) => (
-                              <SelectItem key={s} value={s}>{s}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                          onChange={(e) => patch({ billingState: e.target.value })}
+                          placeholder="State"
+                        />
                       </FormField>
                       <FormField label="ZIP" error={errors["billingZip"]}>
                         <Input

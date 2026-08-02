@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import Link from "next/link";
 import { Package, Truck, CheckCircle2, Mail, PackageCheck } from "lucide-react";
 import { api } from "@/src/lib/api-client";
 import { useDashboard } from "@/src/hooks/useDashboard";
@@ -13,7 +14,10 @@ import type { ColumnDef } from "@tanstack/react-table";
 
 interface ShippingTask {
   id: string;
-  jobNumber: string;
+  job: {
+    id: string;
+    jobNumber: string;
+  };
   recipientName: string;
   mailingAddress: string;
   mailingCity: string;
@@ -21,6 +25,15 @@ interface ShippingTask {
   carrier: string;
   status: string;
   createdAt: string;
+  paymentRequired: boolean;
+  shippingFee: number;
+  lateFee: number;
+  balanceRemaining: number;
+  order: {
+    id: string;
+    orderNumber: string;
+    balanceRemaining: number | string;
+  };
 }
 
 interface ShippingSummary {
@@ -36,6 +49,8 @@ export default function ShippingPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkLoading, setBulkLoading] = useState(false);
   const [labelLoading, setLabelLoading] = useState<string | null>(null);
+  const [paymentEmailLoading, setPaymentEmailLoading] = useState<string | null>(null);
+  const [completionLoading, setCompletionLoading] = useState<string | null>(null);
   const { joinRoom, on } = useSocket();
 
   const {
@@ -116,6 +131,31 @@ export default function ShippingPage() {
     }
   };
 
+  const sendPaymentEmail = async (id: string) => {
+    setPaymentEmailLoading(id);
+    try {
+      await api.post(`/api/shipping/${id}/send-payment-email`);
+      refetch();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setPaymentEmailLoading(null);
+    }
+  };
+
+  const completeShipment = async (id: string) => {
+    setCompletionLoading(id);
+    try {
+      await api.put(`/api/shipping/${id}/mark-shipped`, {});
+      refetch();
+      fetchSummary();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setCompletionLoading(null);
+    }
+  };
+
   const columns: ColumnDef<ShippingTask>[] = [
     {
       id: "select",
@@ -138,12 +178,15 @@ export default function ShippingPage() {
       enableSorting: false,
     },
     {
-      accessorKey: "jobNumber",
+      id: "jobNumber",
       header: "Job #",
-      cell: ({ getValue }) => (
-        <span className="font-mono text-sm font-semibold text-[#FF8401]">
-          {getValue<string>()}
-        </span>
+      cell: ({ row }) => (
+        <Link
+          href={`/jobs/${row.original.job.id}`}
+          className="font-mono text-sm font-semibold text-[#FF8401] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm"
+        >
+          {row.original.job.jobNumber}
+        </Link>
       ),
     },
     {
@@ -179,6 +222,33 @@ export default function ShippingPage() {
       cell: ({ getValue }) => <StatusBadge status={getValue<string>()} />,
     },
     {
+      id: "payment",
+      header: "Payment",
+      cell: ({ row }) => {
+        const balanceRemaining = Number(row.original.balanceRemaining ?? row.original.order.balanceRemaining);
+        const outstanding = balanceRemaining > 0.005;
+        if (!outstanding) {
+          return <span className="text-xs font-medium text-emerald-700 dark:text-emerald-300">Cleared</span>;
+        }
+        const isSending = paymentEmailLoading === row.original.id;
+        return (
+          <div className="flex flex-col items-start gap-1.5">
+            <span className="inline-flex rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
+              ${balanceRemaining.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} due
+            </span>
+            <button
+              type="button"
+              onClick={() => sendPaymentEmail(row.original.id)}
+              disabled={isSending}
+              className="text-xs font-semibold text-[#FF8401] hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isSending ? "Sending…" : "Send payment email"}
+            </button>
+          </div>
+        );
+      },
+    },
+    {
       accessorKey: "createdAt",
       header: "Created",
       cell: ({ getValue }) => (
@@ -190,15 +260,34 @@ export default function ShippingPage() {
     {
       id: "actions",
       header: "",
-      cell: ({ row }) => (
-        <button
-          onClick={() => openLabel(row.original.id)}
-          disabled={labelLoading === row.original.id}
-          className="text-xs text-[#FF8401] hover:underline font-medium disabled:opacity-50"
-        >
-          {labelLoading === row.original.id ? "Loading…" : "Label"}
-        </button>
-      ),
+      cell: ({ row }) => {
+        const isPaid = Number(row.original.balanceRemaining ?? row.original.order.balanceRemaining) <= 0.005;
+        if (row.original.status === "shipped") {
+          return <span className="text-xs font-medium text-emerald-700">Completed</span>;
+        }
+        if (isPaid) {
+          const isCompleting = completionLoading === row.original.id;
+          return (
+            <button
+              type="button"
+              onClick={() => completeShipment(row.original.id)}
+              disabled={isCompleting}
+              className="text-xs font-semibold text-emerald-700 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isCompleting ? "Completing…" : "Mark completed"}
+            </button>
+          );
+        }
+        return (
+          <button
+            onClick={() => openLabel(row.original.id)}
+            disabled={labelLoading === row.original.id}
+            className="text-xs text-[#FF8401] hover:underline font-medium disabled:opacity-50"
+          >
+            {labelLoading === row.original.id ? "Loading…" : "Label"}
+          </button>
+        );
+      },
       enableSorting: false,
     },
   ];

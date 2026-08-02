@@ -54,6 +54,7 @@ interface StatusCounts {
   in_progress: number;
   field_complete: number;
   drafting_pls: number;
+  ready_for_delivery: number;
   complete: number;
 }
 
@@ -185,7 +186,7 @@ export default function JobsPage() {
 
   const fetchStatusCounts = useCallback(async () => {
     try {
-      const statuses = [JobStatus.UNASSIGNED, JobStatus.ASSIGNED, JobStatus.IN_PROGRESS, JobStatus.FIELD_COMPLETE, JobStatus.DRAFTING, JobStatus.PLS_REVIEW, JobStatus.COMPLETE];
+      const statuses = [JobStatus.UNASSIGNED, JobStatus.ASSIGNED, JobStatus.IN_PROGRESS, JobStatus.FIELD_COMPLETE, JobStatus.DRAFTING, JobStatus.PLS_REVIEW, JobStatus.AWAITING_CORRECTIONS, JobStatus.READY_FOR_DELIVERY, JobStatus.COMPLETE];
       const results = await Promise.all(
         statuses.map((s) =>
           api
@@ -200,7 +201,8 @@ export default function JobsPage() {
         assigned: counts[JobStatus.ASSIGNED] ?? 0,
         in_progress: counts[JobStatus.IN_PROGRESS] ?? 0,
         field_complete: counts[JobStatus.FIELD_COMPLETE] ?? 0,
-        drafting_pls: (counts[JobStatus.DRAFTING] ?? 0) + (counts[JobStatus.PLS_REVIEW] ?? 0),
+        drafting_pls: (counts[JobStatus.DRAFTING] ?? 0) + (counts[JobStatus.PLS_REVIEW] ?? 0) + (counts[JobStatus.AWAITING_CORRECTIONS] ?? 0),
+        ready_for_delivery: counts[JobStatus.READY_FOR_DELIVERY] ?? 0,
         complete: counts[JobStatus.COMPLETE] ?? 0,
       });
     } catch {
@@ -236,7 +238,8 @@ export default function JobsPage() {
   const assignedCount = statusCounts?.assigned ?? jobs.filter((j) => j.status === JobStatus.ASSIGNED).length;
   const inProgressCount = statusCounts?.in_progress ?? jobs.filter((j) => j.status === JobStatus.IN_PROGRESS).length;
   const fieldCompleteCount = statusCounts?.field_complete ?? jobs.filter((j) => j.status === JobStatus.FIELD_COMPLETE).length;
-  const draftingPlsCount = statusCounts?.drafting_pls ?? jobs.filter((j) => j.status === JobStatus.DRAFTING || j.status === JobStatus.PLS_REVIEW).length;
+  const draftingPlsCount = statusCounts?.drafting_pls ?? jobs.filter((j) => j.status === JobStatus.DRAFTING || j.status === JobStatus.PLS_REVIEW || j.status === JobStatus.AWAITING_CORRECTIONS).length;
+  const readyForDeliveryCount = statusCounts?.ready_for_delivery ?? jobs.filter((j) => j.status === JobStatus.READY_FOR_DELIVERY).length;
   const completeCount = statusCounts?.complete ?? jobs.filter((j) => j.status === JobStatus.COMPLETE).length;
 
   return (
@@ -292,12 +295,19 @@ export default function JobsPage() {
       </MetricCardGroup>
 
       {/* Secondary row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         <MetricCard
           title="Drafting / PLS Review"
           value={draftingPlsCount}
           icon={<PenLine className="h-5 w-5" />}
           href="/jobs?status=drafting"
+          loading={metricsLoading}
+        />
+        <MetricCard
+          title="Ready for Delivery"
+          value={readyForDeliveryCount}
+          icon={<CheckSquare className="h-5 w-5" />}
+          href="/jobs?status=ready_for_delivery"
           loading={metricsLoading}
         />
         <MetricCard
