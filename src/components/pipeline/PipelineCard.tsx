@@ -49,8 +49,8 @@ const NEXT_STATUS: Record<string, { toStatus: string; label: string; roles: stri
   awaiting_corrections: [
     { toStatus: "drafting", label: "Back to Drafting", roles: ["drafter", "pls_assistant", "office_manager", "admin"] },
   ],
-  ready_for_delivery: [
-    { toStatus: "complete", label: "Mark Complete", roles: ["office_manager", "admin"] },
+  complete: [
+    { toStatus: "ready_for_delivery", label: "Return to Delivery", roles: ["office_manager", "admin"] },
   ],
 };
 

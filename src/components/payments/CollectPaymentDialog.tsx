@@ -32,7 +32,7 @@ import {
 } from "@/src/components/ui/select";
 import { useOrderSearch } from "@/src/hooks/useOrderSearch";
 import {
-  collectQuickbooksPayment,
+  collectStripePayment,
   collectCheckPayment,
 } from "@/src/hooks/usePayments";
 import { OrderSearchInput } from "./OrderSearchInput";
@@ -42,7 +42,7 @@ import type {
   CollectCheckResponse,
 } from "@/src/types/payment";
 
-type Step = "search" | "review" | "method" | "quickbooks" | "check" | "result";
+type Step = "search" | "review" | "method" | "stripe" | "check" | "result";
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -153,7 +153,7 @@ export function CollectPaymentDialog({
     setLoading(true);
     setError(null);
     try {
-      const result = await collectQuickbooksPayment(
+      const result = await collectStripePayment(
         selectedOrder.id,
         parsedAmount,
         selectedJobId,
@@ -224,7 +224,7 @@ export function CollectPaymentDialog({
             {step === "search" && "Collect Payment"}
             {step === "review" && "Order Details"}
             {step === "method" && "Select Payment Method"}
-            {step === "quickbooks" && "QuickBooks Payment"}
+            {step === "stripe" && "Stripe Payment"}
             {step === "check" && "Record Check Payment"}
             {step === "result" && "Payment Result"}
           </DialogTitle>
@@ -500,13 +500,13 @@ export function CollectPaymentDialog({
                 type="button"
                 onClick={() => {
                   setError(null);
-                  setStep("quickbooks");
+                  setStep("stripe");
                 }}
                 className="flex items-center gap-3 p-4 border border-border rounded-lg hover:bg-muted/50 transition-colors text-left"
               >
                 <CreditCard className="h-5 w-5 text-blue-600 shrink-0" />
                 <div>
-                  <p className="font-medium text-sm">QuickBooks Payment</p>
+                  <p className="font-medium text-sm">Stripe Payment</p>
                   <p className="text-xs text-muted-foreground">
                     Create invoice &amp; generate payment link
                   </p>
@@ -541,11 +541,11 @@ export function CollectPaymentDialog({
           </div>
         )}
 
-        {/* Step 4a: QuickBooks confirmation */}
-        {step === "quickbooks" && selectedOrder && (
+        {/* Step 4a: Stripe payment-link confirmation */}
+        {step === "stripe" && selectedOrder && (
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              This will create a QuickBooks invoice for{" "}
+              This will create a Stripe payment link for{" "}
               <span className="font-semibold">{formatCurrency(parseFloat(amount) || 0)}</span>{" "}
               for order <span className="font-mono">{selectedOrder.orderNumber}</span> and generate a
               payment link.

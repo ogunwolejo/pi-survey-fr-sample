@@ -174,7 +174,7 @@ export function OrderPaymentSection({ orderId }: OrderPaymentSectionProps) {
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <span className="text-sm font-semibold tabular-nums">
-                    {formatCurrency(pmt.amount)}
+                    {formatCurrency(pmt.baseAmount ?? pmt.amount)}
                   </span>
                   <ExternalLink className="h-3 w-3 text-muted-foreground" />
                 </div>

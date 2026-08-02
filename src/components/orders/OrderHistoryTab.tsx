@@ -26,7 +26,7 @@ const FIELD_LABELS: Record<string, string> = {
   surveyType: "Survey Type",
   orderType: "Order Type",
   propertyType: "Property Type",
-  propertyCounty: "County",
+  propertyCountry: "Country",
   propertyAddressLine1: "Property Address Line 1",
   propertyAddressLine2: "Property Address Line 2",
   propertyCity: "City",
@@ -55,7 +55,7 @@ const FIELD_LABELS: Record<string, string> = {
 
 const ENUM_VALUE_OPTIONS: Record<string, readonly { value: string; label: string }[]> = {
   surveyType: SURVEY_TYPE_OPTIONS,
-  propertyCounty: COUNTY_OPTIONS,
+  propertyCountry: COUNTY_OPTIONS,
   propertyType: PROPERTY_TYPE_OPTIONS,
   deliveryPreference: DELIVERY_PREFERENCE_OPTIONS,
   priority: PRIORITY_OPTIONS_ALL,

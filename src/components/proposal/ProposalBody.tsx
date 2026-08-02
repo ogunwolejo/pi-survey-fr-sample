@@ -71,7 +71,7 @@ export function ProposalBody({ quote, termsAndConditions }: ProposalBodyProps) {
               value={quote.estimatedTimeframe}
             />
           )}
-          <DetailRow icon={Building2} label="County" value={capitalize(quote.county)} />
+          <DetailRow icon={Building2} label="Country" value={capitalize(quote.country)} />
         </CardContent>
       </Card>
 

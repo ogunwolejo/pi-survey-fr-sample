@@ -30,13 +30,7 @@ import {
   SelectValue,
 } from "@/src/components/ui/select";
 import {
-  AddressAutocomplete,
-  type ParsedAddress,
-} from "@/src/components/shared/AddressAutocomplete";
-import {
-  US_STATES,
   SURVEY_TYPE_OPTIONS,
-  COUNTY_OPTIONS,
   CUSTOMER_TYPE_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
   PRIORITY_RADIO_OPTIONS,
@@ -62,9 +56,9 @@ const propertySchema = z.object({
   propertyAddressLine1: z.string().min(5, "Street address is required"),
   propertyAddressLine2: z.string().optional(),
   propertyCity: z.string().min(2, "City is required"),
-  propertyState: z.string().length(2, "Select a state"),
+  propertyState: z.string().trim().min(1, "State is required"),
   propertyZip: z.string().min(5, "Enter a valid ZIP code"),
-  propertyCounty: z.string().min(1, "County is required"),
+  propertyCountry: z.string().optional(),
   pin: z.string().min(1, "PIN / Parcel ID is required"),
   additionalPins: z.array(z.string()).optional(),
   propertyType: z.string().optional(),
@@ -191,16 +185,6 @@ function PropertyStep({
   errors: Record<string, string>;
   patch: (u: Partial<PropertyData>) => void;
 }) {
-  function handlePlaceSelect(address: ParsedAddress) {
-    patch({
-      propertyAddressLine1: address.street,
-      propertyCity: address.city,
-      propertyState: address.state,
-      propertyZip: address.zip,
-      propertyCounty: address.county,
-    });
-  }
-
   const additionalPins = data.additionalPins ?? [];
 
   return (
@@ -208,11 +192,10 @@ function PropertyStep({
       <SectionHeader title="Property Location" description="Where is the survey site?" />
       <div className="space-y-4">
         <FormField label="Street Address *" error={errors["propertyAddressLine1"]}>
-          <AddressAutocomplete
+          <Input
             value={data.propertyAddressLine1 ?? ""}
             onChange={(e) => patch({ propertyAddressLine1: e.target.value })}
-            onPlaceSelect={handlePlaceSelect}
-            placeholder="Start typing an address…"
+            placeholder="Street address"
             data-error={errors["propertyAddressLine1"] ? "true" : undefined}
           />
         </FormField>
@@ -224,21 +207,15 @@ function PropertyStep({
             <Input value={data.propertyCity ?? ""} onChange={(e) => patch({ propertyCity: e.target.value })} />
           </FormField>
           <FormField label="State *" error={errors["propertyState"]}>
-            <Select value={data.propertyState ?? ""} onValueChange={(v) => patch({ propertyState: v })}>
-              <SelectTrigger><SelectValue placeholder="State" /></SelectTrigger>
-              <SelectContent>{US_STATES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-            </Select>
+            <Input value={data.propertyState ?? ""} onChange={(e) => patch({ propertyState: e.target.value })} placeholder="State" />
           </FormField>
           <FormField label="ZIP *" error={errors["propertyZip"]}>
             <Input value={data.propertyZip ?? ""} onChange={(e) => patch({ propertyZip: e.target.value })} placeholder="60601" />
           </FormField>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormField label="County *" error={errors["propertyCounty"]}>
-            <Select value={data.propertyCounty ?? ""} onValueChange={(v) => patch({ propertyCounty: v })}>
-              <SelectTrigger><SelectValue placeholder="Select county" /></SelectTrigger>
-              <SelectContent>{COUNTY_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
-            </Select>
+          <FormField label="Country" error={errors["propertyCountry"]}>
+            <Input value={data.propertyCountry ?? ""} onChange={(e) => patch({ propertyCountry: e.target.value })} placeholder="Country" />
           </FormField>
           <FormField label="Property Type" error={errors["propertyType"]}>
             <Select value={data.propertyType ?? ""} onValueChange={(v) => patch({ propertyType: v })}>
@@ -280,10 +257,7 @@ function PropertyStep({
                   <Input value={data.billingCity ?? ""} onChange={(e) => patch({ billingCity: e.target.value })} />
                 </FormField>
                 <FormField label="State" error={errors["billingState"]}>
-                  <Select value={data.billingState ?? ""} onValueChange={(v) => patch({ billingState: v })}>
-                    <SelectTrigger><SelectValue placeholder="State" /></SelectTrigger>
-                    <SelectContent>{US_STATES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-                  </Select>
+                  <Input value={data.billingState ?? ""} onChange={(e) => patch({ billingState: e.target.value })} placeholder="State" />
                 </FormField>
                 <FormField label="ZIP" error={errors["billingZip"]}>
                   <Input value={data.billingZip ?? ""} onChange={(e) => patch({ billingZip: e.target.value })} />
@@ -403,7 +377,7 @@ function ReviewStep({ formData }: { formData: FormState }) {
         </ReviewCard>
         <ReviewCard title="Property">
           <ReviewRow label="Address" value={`${property.propertyAddressLine1 ?? ""}, ${property.propertyCity ?? ""}, ${property.propertyState ?? ""} ${property.propertyZip ?? ""}`} />
-          <ReviewRow label="County" value={getLabelByValue(COUNTY_OPTIONS, property.propertyCounty)} />
+          <ReviewRow label="Country" value={property.propertyCountry} />
           <ReviewRow label="PIN" value={property.pin} />
           {property.propertyType && <ReviewRow label="Type" value={getLabelByValue(PROPERTY_TYPE_OPTIONS, property.propertyType)} />}
         </ReviewCard>
@@ -539,7 +513,7 @@ function DirectOrderContent() {
             propertyCity: d.propertyCity as string ?? "",
             propertyState: d.propertyState as string ?? "",
             propertyZip: d.propertyZip as string ?? "",
-            propertyCounty: d.propertyCounty as string ?? "",
+            propertyCountry: d.propertyCountry as string ?? "",
             pin: d.pin as string ?? "",
             additionalPins: d.additionalPins as string[] ?? [],
             propertyType: d.propertyType as string ?? "",

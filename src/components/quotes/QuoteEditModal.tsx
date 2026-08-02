@@ -26,22 +26,16 @@ import {
 } from "@/src/components/ui/select";
 import {
   SURVEY_TYPE_OPTIONS,
-  COUNTY_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
   DELIVERY_PREFERENCE_OPTIONS,
   LOCKED_GATES_OPTIONS,
   PAYMENT_TERMS_OPTIONS,
   TEAM_OPTIONS,
   QUOTE_CUSTOMER_TYPE_OPTIONS,
-  US_STATES,
   type SelectOption,
 } from "@/src/components/shared/form-constants";
 import { PriorityRadioGroup } from "@/src/components/shared/PriorityRadioGroup";
 import { Separator } from "@/src/components/ui/separator";
-import {
-  AddressAutocomplete,
-  type ParsedAddress,
-} from "@/src/components/shared/AddressAutocomplete";
 
 interface QuoteData {
   id: string;
@@ -56,7 +50,7 @@ interface QuoteData {
   propertyCity?: string | null;
   propertyState?: string | null;
   propertyZip?: string | null;
-  propertyCounty?: string | null;
+  propertyCountry?: string | null;
   pin?: string | null;
   additionalPins?: string[];
   closingDate?: string | null;
@@ -166,7 +160,7 @@ export function QuoteEditModal({ quote, onSaved }: QuoteEditModalProps) {
     setCity(quote.propertyCity ?? "");
     setState(quote.propertyState ?? "");
     setZip(quote.propertyZip ?? "");
-    setCounty(quote.propertyCounty ?? "");
+    setCounty(quote.propertyCountry ?? "");
     setPin(quote.pin ?? "");
     setClosingDate(quote.closingDate ? new Date(quote.closingDate).toISOString().split("T")[0] ?? "" : "");
     setOnsiteFirstName(quote.onsiteContactFirstName ?? "");
@@ -203,7 +197,7 @@ export function QuoteEditModal({ quote, onSaved }: QuoteEditModalProps) {
         propertyCity: city || undefined,
         propertyState: state || undefined,
         propertyZip: zip || undefined,
-        propertyCounty: county || undefined,
+        propertyCountry: county || undefined,
         pin: pin || undefined,
         closingDate: closingDate ? new Date(closingDate).toISOString() : null,
         onsiteContactFirstName: onsiteFirstName || null,
@@ -289,18 +283,11 @@ export function QuoteEditModal({ quote, onSaved }: QuoteEditModalProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2 md:col-span-2">
                 <Label htmlFor="edit-addr1">Address Line 1</Label>
-                <AddressAutocomplete
+                <Input
                   id="edit-addr1"
                   value={addressLine1}
                   onChange={(e) => setAddressLine1(e.target.value)}
-                  onPlaceSelect={(addr: ParsedAddress) => {
-                    setAddressLine1(addr.street);
-                    setCity(addr.city);
-                    setState(addr.state);
-                    setZip(addr.zip);
-                    if (addr.county) setCounty(addr.county);
-                  }}
-                  placeholder="Start typing an address…"
+                  placeholder="Street address"
                 />
               </div>
               <div className="space-y-2 md:col-span-2">
@@ -313,16 +300,16 @@ export function QuoteEditModal({ quote, onSaved }: QuoteEditModalProps) {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="edit-state">State</Label>
-                <Select value={state} onValueChange={setState}>
-                  <SelectTrigger id="edit-state"><SelectValue placeholder="Select…" /></SelectTrigger>
-                  <SelectContent>{US_STATES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-                </Select>
+                <Input id="edit-state" value={state} onChange={(e) => setState(e.target.value)} placeholder="State" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="edit-zip">ZIP Code</Label>
                 <Input id="edit-zip" value={zip} onChange={(e) => setZip(e.target.value)} />
               </div>
-              <SelectField id="edit-county" label="County" value={county} options={COUNTY_OPTIONS} onChange={setCounty} />
+              <div className="space-y-2">
+                <Label htmlFor="edit-country">Country</Label>
+                <Input id="edit-country" value={county} onChange={(e) => setCounty(e.target.value)} placeholder="Country" />
+              </div>
               <div className="space-y-2">
                 <Label htmlFor="edit-pin">PIN</Label>
                 <Input id="edit-pin" value={pin} onChange={(e) => setPin(e.target.value)} />
@@ -370,17 +357,11 @@ export function QuoteEditModal({ quote, onSaved }: QuoteEditModalProps) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2 md:col-span-2">
                   <Label htmlFor="edit-billingLine1">Address Line 1</Label>
-                  <AddressAutocomplete
+                  <Input
                     id="edit-billingLine1"
                     value={billingLine1}
                     onChange={(e) => setBillingLine1(e.target.value)}
-                    onPlaceSelect={(addr: ParsedAddress) => {
-                      setBillingLine1(addr.street);
-                      setBillingCity(addr.city);
-                      setBillingState(addr.state);
-                      setBillingZip(addr.zip);
-                    }}
-                    placeholder="Start typing an address…"
+                    placeholder="Billing street address"
                   />
                 </div>
                 <div className="space-y-2 md:col-span-2">
@@ -393,10 +374,7 @@ export function QuoteEditModal({ quote, onSaved }: QuoteEditModalProps) {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="edit-billingState">State</Label>
-                  <Select value={billingState} onValueChange={setBillingState}>
-                    <SelectTrigger id="edit-billingState"><SelectValue placeholder="Select…" /></SelectTrigger>
-                    <SelectContent>{US_STATES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-                  </Select>
+                  <Input id="edit-billingState" value={billingState} onChange={(e) => setBillingState(e.target.value)} placeholder="State" />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="edit-billingZip">ZIP Code</Label>

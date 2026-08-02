@@ -6,7 +6,6 @@ import { Loader2, Pencil } from "lucide-react";
 import { api, ApiClientError } from "@/src/lib/api-client";
 import {
   SURVEY_TYPE_OPTIONS,
-  COUNTY_OPTIONS,
   CLIENT_CUSTOMER_TYPE_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
   DELIVERY_PREFERENCE_OPTIONS,
@@ -14,7 +13,6 @@ import {
   PAYMENT_TERMS_OPTIONS,
   TEAM_OPTIONS,
   REFERRAL_SOURCE_OPTIONS,
-  US_STATES,
 } from "@/src/components/shared/form-constants";
 import { PriorityRadioGroup } from "@/src/components/shared/PriorityRadioGroup";
 import {
@@ -38,10 +36,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/src/components/ui/select";
-import {
-  AddressAutocomplete,
-  type ParsedAddress,
-} from "@/src/components/shared/AddressAutocomplete";
 import { Separator } from "@/src/components/ui/separator";
 
 interface OrderData {
@@ -57,7 +51,7 @@ interface OrderData {
   propertyCity: string;
   propertyState: string;
   propertyZip: string;
-  propertyCounty: string;
+  propertyCountry: string;
   pin: string;
   additionalPins: string[];
   closingDate?: string;
@@ -162,7 +156,7 @@ export function OrderEditModal({ order, onSaved }: OrderEditModalProps) {
     setCity(order.propertyCity ?? "");
     setState(order.propertyState ?? "");
     setZip(order.propertyZip ?? "");
-    setCounty(order.propertyCounty ?? "");
+    setCounty(order.propertyCountry ?? "");
     setPin(order.pin ?? "");
     setAdditionalPins((order.additionalPins ?? []).join(", "));
     setClosingDate(toDateInputValue(order.closingDate));
@@ -187,7 +181,7 @@ export function OrderEditModal({ order, onSaved }: OrderEditModalProps) {
     if (!city.trim()) errors.city = "City is required";
     if (!state) errors.state = "State is required";
     if (!zip.trim()) errors.zip = "ZIP code is required";
-    if (!county) errors.county = "County is required";
+    if (!county) errors.county = "Country is required";
     if (!pin.trim()) errors.pin = "PIN is required";
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
@@ -211,7 +205,7 @@ export function OrderEditModal({ order, onSaved }: OrderEditModalProps) {
         propertyCity: city,
         propertyState: state,
         propertyZip: zip,
-        propertyCounty: county,
+        propertyCountry: county,
         pin,
         additionalPins: additionalPins
           ? additionalPins.split(",").map((s) => s.trim()).filter(Boolean)
@@ -369,17 +363,10 @@ export function OrderEditModal({ order, onSaved }: OrderEditModalProps) {
           <div className="space-y-4">
             <SectionHeading>Property Address</SectionHeading>
             <FormField label="Address Line 1 *" error={fieldErrors.addressLine1}>
-              <AddressAutocomplete
+              <Input
                 value={addressLine1}
                 onChange={(e) => setAddressLine1(e.target.value)}
-                onPlaceSelect={(addr: ParsedAddress) => {
-                  setAddressLine1(addr.street);
-                  setCity(addr.city);
-                  setState(addr.state);
-                  setZip(addr.zip);
-                  if (addr.county) setCounty(addr.county);
-                }}
-                placeholder="Start typing an address…"
+                placeholder="Street address"
               />
             </FormField>
             <FormField label="Address Line 2">
@@ -394,33 +381,15 @@ export function OrderEditModal({ order, onSaved }: OrderEditModalProps) {
                 <Input value={city} onChange={(e) => setCity(e.target.value)} />
               </FormField>
               <FormField label="State *" error={fieldErrors.state}>
-                <Select value={state} onValueChange={setState}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="State" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {US_STATES.map((s) => (
-                      <SelectItem key={s} value={s}>{s}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Input value={state} onChange={(e) => setState(e.target.value)} placeholder="State" />
               </FormField>
               <FormField label="ZIP Code *" error={fieldErrors.zip}>
                 <Input value={zip} onChange={(e) => setZip(e.target.value)} />
               </FormField>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField label="County *" error={fieldErrors.county}>
-                <Select value={county} onValueChange={setCounty}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select county" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {COUNTY_OPTIONS.map((o) => (
-                      <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <FormField label="Country *" error={fieldErrors.county}>
+                <Input value={county} onChange={(e) => setCounty(e.target.value)} placeholder="Country" />
               </FormField>
               <FormField label="PIN *" error={fieldErrors.pin}>
                 <Input value={pin} onChange={(e) => setPin(e.target.value)} />

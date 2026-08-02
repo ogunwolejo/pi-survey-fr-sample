@@ -6,7 +6,6 @@ import { Loader2, FileText, CheckCircle2, Plus, X } from "lucide-react";
 
 import { api, ApiClientError } from "@/src/lib/api-client";
 import {
-  US_STATES,
   SURVEY_TYPE_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
   DELIVERY_PREFERENCE_OPTIONS,
@@ -14,7 +13,6 @@ import {
   PAYMENT_TERMS_OPTIONS,
   TEAM_OPTIONS,
   REFERRAL_SOURCE_OPTIONS,
-  COUNTY_OPTIONS,
   QUOTE_CUSTOMER_TYPE_OPTIONS,
 } from "@/src/components/shared/form-constants";
 import { PriorityRadioGroup } from "@/src/components/shared/PriorityRadioGroup";
@@ -35,10 +33,6 @@ import {
   SelectValue,
 } from "@/src/components/ui/select";
 import { Checkbox } from "@/src/components/ui/checkbox";
-import {
-  AddressAutocomplete,
-  type ParsedAddress,
-} from "@/src/components/shared/AddressAutocomplete";
 
 // ── Zod schema ────────────────────────────────────────────────────────────────
 
@@ -55,9 +49,9 @@ const quoteRequestSchema = z.object({
   propertyAddressLine1: z.string().min(5, "Street address is required"),
   propertyAddressLine2: z.string().optional(),
   propertyCity: z.string().min(2, "City is required"),
-  propertyState: z.string().length(2, "Select a state"),
+  propertyState: z.string().trim().min(1, "State is required"),
   propertyZip: z.string().min(5, "Enter a valid ZIP code"),
-  propertyCounty: z.string().min(1, "County is required"),
+  propertyCountry: z.string().min(1, "Country is required"),
   pin: z.string().min(1, "Parcel ID / PIN is required"),
   additionalPins: z.array(z.string()).optional(),
   propertyType: z
@@ -104,8 +98,8 @@ const quoteRequestSchema = z.object({
     if (!data.billingCity || data.billingCity.length < 1) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Billing city is required", path: ["billingCity"] });
     }
-    if (!data.billingState || data.billingState.length !== 2) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Select a billing state", path: ["billingState"] });
+    if (!data.billingState || data.billingState.trim().length < 1) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Billing state is required", path: ["billingState"] });
     }
     if (!data.billingZip || data.billingZip.length < 5) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Enter a valid billing ZIP code", path: ["billingZip"] });
@@ -230,7 +224,7 @@ export function QuoteRequestModal({ open, onOpenChange, onSuccess }: QuoteReques
           propertyCity: d.propertyCity,
           propertyState: d.propertyState,
           propertyZip: d.propertyZip,
-          propertyCounty: d.propertyCounty,
+          propertyCountry: d.propertyCountry,
           pin: d.pin,
           additionalPins: (d.additionalPins ?? []).filter(Boolean),
           propertyType: d.propertyType,
@@ -369,19 +363,10 @@ export function QuoteRequestModal({ open, onOpenChange, onSuccess }: QuoteReques
               <div className="space-y-4">
                 <SectionHeading>Property Details</SectionHeading>
                 <FormField label="Street Address *" error={errors["propertyAddressLine1"]}>
-                  <AddressAutocomplete
+                  <Input
                     value={form.propertyAddressLine1 ?? ""}
                     onChange={(e) => patch({ propertyAddressLine1: e.target.value })}
-                    onPlaceSelect={(addr: ParsedAddress) => {
-                      patch({
-                        propertyAddressLine1: addr.street,
-                        propertyCity: addr.city,
-                        propertyState: addr.state,
-                        propertyZip: addr.zip,
-                        propertyCounty: addr.county ?? form.propertyCounty,
-                      });
-                    }}
-                    placeholder="Start typing an address…"
+                    placeholder="Street address"
                     data-error={errors["propertyAddressLine1"] ? "true" : undefined}
                   />
                 </FormField>
@@ -401,19 +386,12 @@ export function QuoteRequestModal({ open, onOpenChange, onSuccess }: QuoteReques
                     />
                   </FormField>
                   <FormField label="State *" error={errors["propertyState"]}>
-                    <Select
+                    <Input
                       value={form.propertyState ?? ""}
-                      onValueChange={(v) => patch({ propertyState: v })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select state" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {US_STATES.map((s) => (
-                          <SelectItem key={s} value={s}>{s}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      onChange={(e) => patch({ propertyState: e.target.value.toUpperCase() })}
+                      placeholder="TX"
+                      maxLength={2}
+                    />
                   </FormField>
                   <FormField label="ZIP Code *" error={errors["propertyZip"]}>
                     <Input
@@ -424,20 +402,12 @@ export function QuoteRequestModal({ open, onOpenChange, onSuccess }: QuoteReques
                   </FormField>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <FormField label="County *" error={errors["propertyCounty"]}>
-                    <Select
-                      value={form.propertyCounty ?? ""}
-                      onValueChange={(v) => patch({ propertyCounty: v })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select county" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {COUNTY_OPTIONS.map((o) => (
-                          <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                  <FormField label="Country *" error={errors["propertyCountry"]}>
+                    <Input
+                      value={form.propertyCountry ?? ""}
+                      onChange={(e) => patch({ propertyCountry: e.target.value })}
+                      placeholder="Country"
+                    />
                   </FormField>
                   <FormField label="Customer Type *" error={errors["customerType"]}>
                     <Select
@@ -747,18 +717,10 @@ export function QuoteRequestModal({ open, onOpenChange, onSuccess }: QuoteReques
                 >
                   <div className="space-y-4 pt-2">
                     <FormField label="Billing Address Line 1 *" error={errors["billingAddressLine1"]}>
-                      <AddressAutocomplete
+                      <Input
                         value={form.billingAddressLine1 ?? ""}
                         onChange={(e) => patch({ billingAddressLine1: e.target.value })}
-                        onPlaceSelect={(addr: ParsedAddress) => {
-                          patch({
-                            billingAddressLine1: addr.street,
-                            billingCity: addr.city,
-                            billingState: addr.state,
-                            billingZip: addr.zip,
-                          });
-                        }}
-                        placeholder="Start typing an address…"
+                        placeholder="Billing street address"
                       />
                     </FormField>
                     <FormField label="Billing Address Line 2" error={errors["billingAddressLine2"]}>
@@ -777,19 +739,11 @@ export function QuoteRequestModal({ open, onOpenChange, onSuccess }: QuoteReques
                         />
                       </FormField>
                       <FormField label="State *" error={errors["billingState"]}>
-                        <Select
+                        <Input
                           value={form.billingState ?? ""}
-                          onValueChange={(v) => patch({ billingState: v })}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select state" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {US_STATES.map((s) => (
-                              <SelectItem key={s} value={s}>{s}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                          onChange={(e) => patch({ billingState: e.target.value })}
+                          placeholder="State"
+                        />
                       </FormField>
                       <FormField label="ZIP Code *" error={errors["billingZip"]}>
                         <Input

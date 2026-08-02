@@ -22,7 +22,7 @@ interface OrderProposalData {
     price: number;
     priceBreakdown: unknown;
     estimatedTimeframe: string | null;
-    county: string | null;
+    country: string | null;
   };
   client: { name: string; email: string };
   payment: {

@@ -47,7 +47,7 @@ export function PaymentDetailCard({ payment }: PaymentDetailCardProps) {
   };
 
   const sourceLabels: Record<string, string> = {
-    quickbooks_payments: "QuickBooks",
+    stripe: "Stripe",
     manual: "Manual",
   };
 
@@ -118,7 +118,7 @@ export function PaymentDetailCard({ payment }: PaymentDetailCardProps) {
               <Row label="Transaction ID" value={<span className="font-mono text-xs">{payment.transactionId}</span>} />
             )}
             {payment.quickbooksPaymentId && (
-              <Row label="QB Payment ID" value={<span className="font-mono text-xs">{payment.quickbooksPaymentId}</span>} />
+              <Row label="Stripe Payment ID" value={<span className="font-mono text-xs">{payment.quickbooksPaymentId}</span>} />
             )}
             {payment.notes && (
               <Row label="Notes" value={payment.notes} />
@@ -149,7 +149,7 @@ export function PaymentDetailCard({ payment }: PaymentDetailCardProps) {
             <Row label="Invoice #" value={<span className="font-mono text-xs">{payment.invoice.invoiceNumber}</span>} />
             <Row label="Status" value={<StatusBadge status={payment.invoice.status} />} />
             {payment.invoice.quickbooksInvoiceId && (
-              <Row label="QB Invoice ID" value={<span className="font-mono text-xs">{payment.invoice.quickbooksInvoiceId}</span>} />
+              <Row label="Stripe Checkout ID" value={<span className="font-mono text-xs">{payment.invoice.quickbooksInvoiceId}</span>} />
             )}
             <Button
               variant="outline"

@@ -95,6 +95,32 @@ export function useAuth() {
     [],
   );
 
+  const checkEmail = useCallback(async (userEmail: string): Promise<boolean> => {
+    setLoading(true);
+    setError(null);
+    setErrorCode(null);
+    try {
+      const response = await api.post<{ email: string; exists: true }>(
+        "/api/auth/check-email",
+        { email: userEmail, platform: "web" },
+        { authRequired: false },
+      );
+      setEmail(response.data.email);
+      setStep("method");
+      return true;
+    } catch (err) {
+      if (err instanceof ApiClientError && err.code === "PLATFORM_ACCESS_DENIED") {
+        setError(PLATFORM_DENIED_MSG);
+        setErrorCode(err.code);
+      } else {
+        setError(err instanceof Error ? err.message : "Unable to check this email address");
+      }
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   const requestOtp = useCallback(
     async (userEmail: string): Promise<boolean> => {
       setLoading(true);
@@ -230,6 +256,7 @@ export function useAuth() {
     setEmail,
     method,
     cooldownSeconds,
+    checkEmail,
     requestMagicLink,
     requestOtp,
     verifyOtp,

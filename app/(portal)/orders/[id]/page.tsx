@@ -201,7 +201,7 @@ interface Order {
   propertyCity: string;
   propertyState: string;
   propertyZip: string;
-  propertyCounty: string;
+  propertyCountry: string;
   pin: string;
   additionalPins: string[];
   propertyType?: string;
@@ -875,7 +875,7 @@ export default function OrderDetailPage() {
               {/* Property */}
               <SectionCard title="Property" icon={<MapPin className="h-3.5 w-3.5 text-muted-foreground" />}>
                 <InfoRow label="Address" value={propertyFull} />
-                <InfoRow label="County" value={getLabelByValue(COUNTY_OPTIONS, order.propertyCounty, order.propertyCounty)} />
+                <InfoRow label="Country" value={order.propertyCountry} />
                 <InfoRow label="PIN" value={<span className="font-mono text-xs">{order.pin}</span>} />
                 {order.additionalPins.length > 0 && (
                   <InfoRow
@@ -1238,7 +1238,7 @@ export default function OrderDetailPage() {
                     structuresOther: order.structuresOther,
                     accessIssues: order.accessIssues,
                   }}
-                  county={order.propertyCounty ?? undefined}
+                  county={order.propertyCountry ?? undefined}
                   savedBreakdown={order.priceBreakdown ?? undefined}
                   onSaved={() => void fetchOrder()}
                   locked={!isEditable}

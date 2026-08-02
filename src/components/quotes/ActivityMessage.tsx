@@ -34,7 +34,7 @@ const FIELD_LABELS: Record<string, string> = {
   surveyType: "Survey Type",
   propertyType: "Property Type",
   customerType: "Customer Type",
-  propertyCounty: "County",
+  propertyCountry: "Country",
   priority: "Priority",
   team: "Team",
   paymentTerms: "Payment Terms",
